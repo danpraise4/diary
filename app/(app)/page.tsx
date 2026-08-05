@@ -64,7 +64,7 @@ export default async function HomePage() {
         </p>
       </div>
 
-      <ActivityGraph counts={counts} />
+      <ActivityGraph counts={Object.fromEntries(counts)} />
 
       <div className="sheet">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">

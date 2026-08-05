@@ -11,10 +11,16 @@ export type DayActivity = {
   count: number;
 };
 
-/** GitHub-style: last ~53 weeks ending this week (Sun start to match GitHub). */
-export function buildContributionRange(end: Date = new Date()) {
+/**
+ * Contribution range ending this week (Sun start).
+ * Default 18 weeks (~4 months) so the grid fits phones without horizontal scroll.
+ */
+export function buildContributionRange(
+  end: Date = new Date(),
+  weeksBack = 18,
+) {
   const rangeEnd = endOfWeek(end, { weekStartsOn: 0 });
-  const rangeStart = startOfWeek(subDays(rangeEnd, 52 * 7), {
+  const rangeStart = startOfWeek(subDays(rangeEnd, (weeksBack - 1) * 7), {
     weekStartsOn: 0,
   });
   return eachDayOfInterval({ start: rangeStart, end: rangeEnd });

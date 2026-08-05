@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { format } from "date-fns";
 import {
   activityLevel,
@@ -8,11 +11,11 @@ import {
 import { todayISO } from "@/lib/dates";
 
 type Props = {
-  counts: Map<string, number>;
+  counts: Record<string, number>;
 };
 
 const LEVEL_CLASS = [
-  "bg-[#161616]",
+  "bg-[#161b22]",
   "bg-[#3d3420]",
   "bg-[#6b5630]",
   "bg-[#a8843e]",
@@ -20,68 +23,102 @@ const LEVEL_CLASS = [
 ] as const;
 
 const WEEKDAYS = ["", "Mon", "", "Wed", "", "Fri", ""];
+const CELL = 11;
+const GAP = 3;
 
 export function ActivityGraph({ counts }: Props) {
-  const days = buildContributionRange();
+  // Full year of tiny cells, spread edge-to-edge like GitHub
+  const days = buildContributionRange(new Date(), 53);
   const today = todayISO();
   const weeks: Date[][] = [];
   for (let i = 0; i < days.length; i += 7) {
     weeks.push(days.slice(i, i + 7));
   }
-  const months = monthLabelsForRange(days);
-  const activeDays = [...counts.values()].filter((n) => n > 0).length;
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const monthByCol = new Map(
+    monthLabelsForRange(days).map((m) => [m.col, m.label]),
+  );
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const activeInRange = days.filter(
+    (d) => (counts[format(d, "yyyy-MM-dd")] ?? 0) > 0,
+  ).length;
+  const totalInRange = days.reduce(
+    (sum, d) => sum + (counts[format(d, "yyyy-MM-dd")] ?? 0),
+    0,
+  );
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+  }, []);
 
   return (
-    <div className="sheet p-3 sm:p-5">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <div className="sheet p-3 sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-display text-[0.95rem] text-ink">Your year</h2>
-          <p className="mt-0.5 text-[0.75rem] text-muted">
-            {total} entries · {activeDays} days · tap a square
+          <h2 className="text-[0.8125rem] font-medium text-ink">
+            {totalInRange} contributions in the last year
+          </h2>
+          <p className="mt-0.5 text-[0.7rem] text-muted">
+            {activeInRange} active days · click a square
           </p>
         </div>
-        <Link href={`/day/${today}`} className="btn-primary shrink-0">
-          Open today
+        <Link
+          href={`/day/${today}`}
+          className="btn-primary min-h-8! px-3! text-[0.75rem]!"
+        >
+          Today
         </Link>
       </div>
 
-      <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-1">
-        <div className="inline-block min-w-max">
-          <div className="relative mb-1 ml-7 h-4">
-            {months.map((m) => (
-              <span
-                key={`${m.label}-${m.col}`}
-                className="absolute top-0 text-[0.65rem] text-muted"
-                style={{ left: `calc(${m.col} * (12px + 3px))` }}
-              >
-                {m.label}
-              </span>
-            ))}
+      <div ref={scrollerRef} className="w-full overflow-x-auto">
+        <div className="min-w-[720px] w-full">
+          <div className="mb-1 flex">
+            <div className="w-7 shrink-0" />
+            <div className="flex min-w-0 flex-1 justify-between">
+              {weeks.map((_, wi) => (
+                <span
+                  key={wi}
+                  className="shrink-0 text-[9px] leading-none text-muted"
+                  style={{ width: CELL }}
+                >
+                  {monthByCol.get(wi) ?? ""}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div className="flex gap-[3px]">
-            <div className="flex w-7 flex-col gap-[3px]">
+          <div className="flex w-full">
+            <div
+              className="flex w-7 shrink-0 flex-col"
+              style={{ gap: GAP }}
+            >
               {WEEKDAYS.map((label, i) => (
                 <div
                   key={i}
-                  className="flex h-3 items-center text-[0.6rem] leading-none text-muted sm:h-[11px]"
+                  className="flex items-center text-[9px] leading-none text-muted"
+                  style={{ height: CELL }}
                 >
                   {label}
                 </div>
               ))}
             </div>
 
-            <div className="flex gap-[3px]">
+            <div className="flex min-w-0 flex-1 justify-between">
               {weeks.map((week, wi) => (
-                <div key={wi} className="flex flex-col gap-[3px]">
+                <div
+                  key={wi}
+                  className="flex shrink-0 flex-col"
+                  style={{ gap: GAP, width: CELL }}
+                >
                   {week.map((day) => {
                     const iso = format(day, "yyyy-MM-dd");
-                    const count = counts.get(iso) ?? 0;
+                    const count = counts[iso] ?? 0;
                     const level = activityLevel(count);
                     const isToday = iso === today;
                     const label = `${format(day, "MMM d, yyyy")}: ${
-                      count ? `${count} entries` : "No entries — open to write"
+                      count ? `${count} entries` : "No entries"
                     }`;
                     return (
                       <Link
@@ -89,11 +126,10 @@ export function ActivityGraph({ counts }: Props) {
                         href={`/day/${iso}`}
                         title={label}
                         aria-label={label}
-                        className={`block h-3 w-3 rounded-[2px] transition-transform active:scale-125 sm:h-[11px] sm:w-[11px] ${LEVEL_CLASS[level]} ${
-                          isToday
-                            ? "outline outline-1 outline-offset-1 outline-ink/80"
-                            : ""
+                        className={`rounded-xs ${LEVEL_CLASS[level]} ${
+                          isToday ? "outline outline-1 outline-muted" : ""
                         }`}
+                        style={{ width: CELL, height: CELL }}
                       />
                     );
                   })}
@@ -102,12 +138,13 @@ export function ActivityGraph({ counts }: Props) {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-end gap-1.5 text-[0.65rem] text-muted">
+          <div className="mt-2 flex items-center justify-end gap-1 text-[9px] text-muted">
             <span>Less</span>
             {LEVEL_CLASS.map((cls, i) => (
               <span
                 key={i}
-                className={`inline-block h-3 w-3 rounded-[2px] sm:h-[11px] sm:w-[11px] ${cls}`}
+                className={`inline-block rounded-xs ${cls}`}
+                style={{ width: CELL, height: CELL }}
               />
             ))}
             <span>More</span>
