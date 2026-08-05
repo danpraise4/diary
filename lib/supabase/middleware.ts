@@ -36,7 +36,11 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage = path === "/login" || path === "/signup";
   const isAuthCallback = path === "/auth/callback";
   const isMfaPage = path === "/auth/mfa";
-  const isPublicAuth = isAuthPage || isAuthCallback || isMfaPage;
+  const isPwaAsset =
+    path === "/sw.js" ||
+    path === "/manifest.webmanifest" ||
+    path.startsWith("/icons/");
+  const isPublicAuth = isAuthPage || isAuthCallback || isMfaPage || isPwaAsset;
 
   if (!user && !isPublicAuth) {
     const url = request.nextUrl.clone();

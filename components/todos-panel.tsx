@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { EntryMeta } from "@/components/entry-meta";
 import { createClient } from "@/lib/supabase/client";
 import type { Todo } from "@/lib/types";
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function TodosPanel({ date, userId, initial, onChange }: Props) {
+  const router = useRouter();
   const [todos, setTodos] = useState(initial);
   const [title, setTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export function TodosPanel({ date, userId, initial, onChange }: Props) {
     }
     setTodos((prev) => [...prev, data as Todo]);
     setTitle("");
+    router.refresh();
   }
 
   async function toggle(todo: Todo) {

@@ -84,15 +84,15 @@ export function DayWorkspace({
                 key={tab.id}
                 type="button"
                 onClick={() => setSection(tab.id)}
-                className={`relative min-w-0 flex-1 px-2 py-2.5 text-center transition-colors ${
+                className={`relative min-h-12 min-w-0 flex-1 px-1.5 py-2 text-center transition-colors sm:min-h-0 sm:px-2 sm:py-2.5 ${
                   active ? "text-ink" : "text-muted hover:text-ink"
                 }`}
               >
-                <span className="block text-[0.8125rem] font-medium">
+                <span className="block text-[0.75rem] font-medium sm:text-[0.8125rem]">
                   {tab.label}
                 </span>
                 <span
-                  className={`mt-0.5 block truncate text-[0.7rem] ${
+                  className={`mt-0.5 block truncate text-[0.65rem] sm:text-[0.7rem] ${
                     tab.id === "money"
                       ? net >= 0
                         ? "text-income"

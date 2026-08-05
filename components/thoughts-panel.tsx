@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { EntryMeta } from "@/components/entry-meta";
 import { createClient } from "@/lib/supabase/client";
 import type { Entry } from "@/lib/types";
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function ThoughtsPanel({ date, userId, initial, onChange }: Props) {
+  const router = useRouter();
   const [entries, setEntries] = useState(initial);
   const [content, setContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function ThoughtsPanel({ date, userId, initial, onChange }: Props) {
     }
     setEntries((prev) => [data as Entry, ...prev]);
     setContent("");
+    router.refresh();
   }
 
   async function saveEdit(id: string) {

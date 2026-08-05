@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AudioPlayer } from "@/components/audio-player";
 import { EntryMeta } from "@/components/entry-meta";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +36,7 @@ function formatTime(seconds: number) {
 }
 
 export function MediaPanel({ date, userId, initial, onChange }: Props) {
+  const router = useRouter();
   const [items, setItems] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -213,6 +215,7 @@ export function MediaPanel({ date, userId, initial, onChange }: Props) {
       ...prev,
     ]);
     setBusy(false);
+    router.refresh();
   }
 
   async function onFileChange(

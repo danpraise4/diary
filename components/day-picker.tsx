@@ -17,8 +17,8 @@ export function DayPicker({ date, label }: Props) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <h1 className="font-display min-w-0 truncate text-[1.1rem] text-ink">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <h1 className="font-display min-w-0 truncate text-[1.05rem] text-ink sm:text-[1.1rem]">
         {label}
         {isToday && (
           <span className="ml-2 text-[0.75rem] font-normal text-muted">
@@ -29,7 +29,7 @@ export function DayPicker({ date, label }: Props) {
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
-          className="btn-ghost !min-h-8 !px-2.5"
+          className="btn-ghost !min-h-10 !min-w-10 !px-0"
           onClick={() => go(shiftDate(date, -1))}
           aria-label="Previous day"
         >
@@ -39,12 +39,12 @@ export function DayPicker({ date, label }: Props) {
           type="date"
           value={date}
           onChange={(e) => e.target.value && go(e.target.value)}
-          className="field !w-auto !min-h-8 !py-1.5 !text-[0.8125rem]"
+          className="field !min-h-10 !w-auto !flex-1 !py-1.5 !text-[0.8125rem] sm:!flex-none"
           aria-label="Choose date"
         />
         <button
           type="button"
-          className="btn-ghost !min-h-8 !px-2.5"
+          className="btn-ghost !min-h-10 !min-w-10 !px-0"
           onClick={() => go(shiftDate(date, 1))}
           aria-label="Next day"
         >

@@ -2,7 +2,11 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeEntryDate } from "@/lib/activity";
 import { todayISO } from "@/lib/dates";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type DaySummary = {
   date: string;
@@ -36,7 +40,8 @@ export default async function HistoryPage() {
     key: keyof Omit<DaySummary, "date">,
   ) {
     for (const row of rows ?? []) {
-      const date = row.entry_date;
+      const date = normalizeEntryDate(row.entry_date);
+      if (!date) continue;
       const current = map.get(date) ?? {
         date,
         notes: 0,

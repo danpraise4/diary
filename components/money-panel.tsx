@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { EntryMeta } from "@/components/entry-meta";
 import { createClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/dates";
@@ -25,6 +26,7 @@ export function MoneyPanel({
   initialCategories,
   onChange,
 }: Props) {
+  const router = useRouter();
   const [entries, setEntries] = useState(initial);
   const [categories, setCategories] = useState(initialCategories);
   const [kind, setKind] = useState<MoneyKind>("expense");
@@ -134,6 +136,7 @@ export function MoneyPanel({
     setEntries((prev) => [data as MoneyEntry, ...prev]);
     setAmount("");
     setNote("");
+    router.refresh();
   }
 
   async function addCategory(e: FormEvent) {
